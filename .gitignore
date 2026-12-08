@@ -44,3 +44,6 @@ next-env.d.ts
 
 # tooling metadata
 .freebuff
+
+# local browser profile for screenshots
+.chrome-*
