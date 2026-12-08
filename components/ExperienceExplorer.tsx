@@ -551,7 +551,7 @@ export default function ExperienceExplorer() {
 
       <section
         id="experiences"
-        className="mx-auto w-full max-w-6xl px-5 py-12 sm:px-8 sm:py-16"
+        className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 py-12 sm:px-8 sm:py-16"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -696,7 +696,7 @@ export default function ExperienceExplorer() {
       {companies.length > 0 ? (
         <section
           id="companies"
-          className="border-y border-slate-200 bg-white py-10"
+          className="scroll-mt-20 border-y border-slate-200 bg-white py-10"
         >
           <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
             <p className="text-center text-xs font-semibold uppercase tracking-widest text-slate-400">

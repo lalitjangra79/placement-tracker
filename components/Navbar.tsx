@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 
 const links = [
-  { label: "Home", href: "#" },
-  { label: "Experiences", href: "#experiences" },
-  { label: "Companies", href: "#companies" },
-  { label: "About", href: "#about" },
+  { label: "Home", href: "/" },
+  { label: "Experiences", href: "/#experiences" },
+  { label: "Companies", href: "/#companies" },
+  { label: "About", href: "/#about" },
 ];
 
 function GoogleIcon() {
