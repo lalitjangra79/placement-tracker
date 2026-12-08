@@ -29,6 +29,52 @@ export type Experience = {
   createdAtMs: number | null;
 };
 
+/** Reads a Firestore field as a trimmed string, or "" when it is not one. */
+export function text(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function toRound(value: unknown, index: number): Round {
+  const data = (value ?? {}) as Record<string, unknown>;
+  return {
+    order: typeof data.order === "number" ? data.order : index + 1,
+    type: text(data.type) || "Technical",
+    questions: text(data.questions),
+  };
+}
+
+/**
+ * Maps a Firestore "experiences" document to an Experience. Documents written
+ * before companyKey existed fall back to their company name, lowercased, so
+ * every entry still groups under the same company page.
+ */
+export function toExperience(
+  id: string,
+  data: Record<string, unknown>,
+): Experience {
+  const createdAt = data.createdAt as { toMillis?: () => number } | null;
+  const rounds = Array.isArray(data.rounds) ? data.rounds.map(toRound) : [];
+  const company = text(data.company) || "Unknown company";
+
+  return {
+    id,
+    company,
+    companyKey: (text(data.companyKey) || company).toLowerCase(),
+    role: text(data.role) || "Role not shared",
+    branch: text(data.branch),
+    year: text(data.year),
+    difficulty: text(data.difficulty).toLowerCase() || "medium",
+    outcome: text(data.outcome).toLowerCase() || "selected",
+    rounds,
+    tips: text(data.tips),
+    name: text(data.name) || "Anonymous",
+    createdAtMs:
+      createdAt && typeof createdAt.toMillis === "function"
+        ? createdAt.toMillis()
+        : null,
+  };
+}
+
 export const popularSearches = [
   "Google",
   "Amazon",

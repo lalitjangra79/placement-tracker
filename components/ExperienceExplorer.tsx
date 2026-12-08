@@ -9,7 +9,11 @@ import {
   query as firestoreQuery,
 } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
-import { popularSearches, type Experience, type Round } from "@/lib/experiences";
+import {
+  popularSearches,
+  toExperience,
+  type Experience,
+} from "@/lib/experiences";
 
 const outcomeStyles: Record<string, string> = {
   selected: "bg-emerald-50 text-emerald-700 ring-emerald-200",
@@ -37,45 +41,6 @@ function initialsFor(company: string) {
       .join("")
       .toUpperCase() || "?"
   );
-}
-
-function text(value: unknown) {
-  return typeof value === "string" ? value.trim() : "";
-}
-
-function toRound(value: unknown, index: number): Round {
-  const data = (value ?? {}) as Record<string, unknown>;
-  return {
-    order: typeof data.order === "number" ? data.order : index + 1,
-    type: text(data.type) || "Technical",
-    questions: text(data.questions),
-  };
-}
-
-function toExperience(id: string, data: Record<string, unknown>): Experience {
-  const createdAt = data.createdAt as { toMillis?: () => number } | null;
-  const rounds = Array.isArray(data.rounds) ? data.rounds.map(toRound) : [];
-  const company = text(data.company) || "Unknown company";
-  // Older documents predate companyKey, so fall back to the company itself.
-  const companyKey = (text(data.companyKey) || company).toLowerCase();
-
-  return {
-    id,
-    company,
-    companyKey,
-    role: text(data.role) || "Role not shared",
-    branch: text(data.branch),
-    year: text(data.year),
-    difficulty: text(data.difficulty).toLowerCase() || "medium",
-    outcome: text(data.outcome).toLowerCase() || "selected",
-    rounds,
-    tips: text(data.tips),
-    name: text(data.name) || "Anonymous",
-    createdAtMs:
-      createdAt && typeof createdAt.toMillis === "function"
-        ? createdAt.toMillis()
-        : null,
-  };
 }
 
 function searchText(item: Experience) {
@@ -223,7 +188,12 @@ function ExperienceCard({
           </span>
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
-              {companyName}
+              <Link
+                href={`/company/${encodeURIComponent(item.companyKey)}`}
+                className="transition-colors hover:text-indigo-600"
+              >
+                {companyName}
+              </Link>
             </h3>
             <p className="text-xs text-slate-500">{item.role}</p>
           </div>
@@ -704,11 +674,13 @@ export default function ExperienceExplorer() {
             </p>
             <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
               {companies.slice(0, 12).map((company) => (
-                <li
-                  key={company}
-                  className="text-sm font-semibold tracking-tight text-slate-400"
-                >
-                  {company}
+                <li key={company}>
+                  <Link
+                    href={`/company/${encodeURIComponent(company.toLowerCase())}`}
+                    className="text-sm font-semibold tracking-tight text-slate-400 transition-colors hover:text-indigo-600"
+                  >
+                    {company}
+                  </Link>
                 </li>
               ))}
             </ul>
