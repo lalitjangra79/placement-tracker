@@ -16,6 +16,6 @@ Sizes are in KiB. All artwork is served locally and decorative images have empty
 | `public/assets/og-extension.webp` | 30.6 | 1200 × 630 sharing card composed from the ImageGen browser artwork |
 | `public/assets/og-archive.webp` | 36.5 | 1200 × 630 sharing card composed from the ImageGen interview artwork |
 | `public/assets/og-share.webp` | 41.3 | 1200 × 630 sharing card composed from the ImageGen forms artwork |
-| `public/evidence.webp` | 314.4 | Existing ImageGen photograph used as the static browser-frame fallback |
+| `public/evidence.webp` | 145.4 | Existing ImageGen photograph, re-encoded at 1440 px for the static browser-frame fallback |
 
 Sharp crops and encodes the generated artwork. The Open Graph cards composite type over the existing cream and signal green. Review screenshots live in `docs/motion-review/`.
