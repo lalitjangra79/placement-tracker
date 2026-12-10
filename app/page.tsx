@@ -3,12 +3,14 @@ import Link from "next/link";
 import LandingMotion from "@/components/LandingMotion";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
+import HeroSurface from "@/components/motion/HeroSurface";
+import Icon, { type MotionIcon } from "@/components/motion/Icon";
 
 const preview = [
-  { requirement: "Build with TypeScript", status: "Evidence found", detail: "Project languages and authored commits", tone: "matched" },
-  { requirement: "3+ years of React experience", status: "Partial evidence", detail: "React found · experience length to discuss", tone: "partial" },
-  { requirement: "Deploy with Kubernetes", status: "Evidence gap", detail: "No related public work surfaced", tone: "gap" },
-];
+  { requirement: "Build with TypeScript", status: "Evidence found", detail: "Project languages and authored commits", tone: "matched", icon: "check" },
+  { requirement: "3+ years of React experience", status: "Partial evidence", detail: "React found · experience length to discuss", tone: "partial", icon: "partial" },
+  { requirement: "Deploy with Kubernetes", status: "Evidence gap", detail: "No related public work surfaced", tone: "gap", icon: "gap" },
+] satisfies { requirement: string; status: string; detail: string; tone: string; icon: MotionIcon }[];
 
 const steps = [
   { title: "Bring a job post", body: "Paste a description or capture the listing from your current Chrome tab." },
@@ -21,26 +23,27 @@ export default function Home() {
     <>
       <Navbar />
       <LandingMotion />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <section className="site-wrap landing-hero">
           <div className="hero-top">
-            <div className="hero-copy">
-              <p className="eyebrow entrance">An evidence-first resume</p>
-              <p className="entrance hero-pitch">Show what<br />you’ve built.</p>
-              <p className="entrance hero-description">
+            <div className="hero-copy" data-motion-parallax>
+              <p className="eyebrow" data-motion-intro>An evidence-first resume</p>
+              <p className="hero-pitch" data-motion-title>Show what<br /> you’ve built.</p>
+              <p className="hero-description" data-motion-intro>
                 Match a job’s requirements to the projects and commits that back up your skills.
               </p>
-              <div className="entrance action-row">
+              <div className="action-row" data-motion-intro>
                 <Link className="action" href="/match">Match a job <span aria-hidden="true">↗</span></Link>
                 <Link className="text-link" href="/extension">Get the Chrome extension <span aria-hidden="true">↗</span></Link>
               </div>
             </div>
-            <figure className="hero-frame">
-              <Image src="/evidence.webp" alt="" fill sizes="(max-width: 720px) 92vw, 54vw" preload />
+            <figure className="home-evidence-window" data-motion-frame aria-hidden="true">
+              <div className="home-evidence-toolbar"><span aria-hidden="true">● ● ●</span><span>Evidence report</span></div>
+              <div className="hero-frame"><HeroSurface sizes="(max-width: 720px) 92vw, 54vw" preload /></div>
             </figure>
           </div>
           <div className="hero-title-block">
-            <h1 className="hero-title"><span>proof of</span> <span>work<i>.</i></span></h1>
+            <h1 className="hero-title" aria-label="proof of work."><span>proof of</span> <span>work<i data-motion-accent>.</i></span></h1>
           </div>
           <a href="#about" className="hero-scroll" aria-label="Scroll to how it works">
             <span aria-hidden="true">↓</span>
@@ -49,40 +52,46 @@ export default function Home() {
 
         <section id="about" className="dark-section">
           <div className="site-wrap evidence-intro">
-            <div data-reveal>
+            <div>
               <p className="eyebrow">The evidence report</p>
-              <h2 className="display-heading">Give every claim<br />a source.</h2>
+              <h2 className="display-heading" data-motion-title data-motion-on-scroll>Give every claim<br /> a source.</h2>
               <p className="section-copy">See where your public GitHub work backs up a requirement and where you need another example.</p>
-              <Link className="action action-light" href="/match#example">Try an example <span aria-hidden="true">↗</span></Link>
+              <Link className="action action-light proof-example" href="/match#example">Try an example <span aria-hidden="true">↗</span></Link>
             </div>
-            <div className="report-preview" data-reveal>
+            <div className="report-preview" data-motion-reading>
               <div className="preview-heading"><span>Requirements</span><span>Example report</span></div>
-              {preview.map(({ requirement, status, detail, tone }) => (
-                <div className="preview-row" key={requirement}>
+              {preview.map(({ requirement, status, detail, tone, icon }) => (
+                <div className="preview-row relative" key={requirement} data-motion-row>
                   <span className="preview-requirement">{requirement}<small>{detail}</small></span>
-                  <span className={`status-tag ${tone}`}>{status}</span>
+                  <span className={`status-tag ${tone}`} data-motion-draw><Icon name={icon} />{status}</span>
+                  {tone === "gap" && <span className="proof-gap-indicator" data-motion-gap aria-hidden="true" />}
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="site-wrap workflow-section">
-          <div data-reveal>
+        <section className="site-wrap workflow-section" data-motion-sequence>
+          <div>
             <p className="eyebrow">The workflow</p>
-            <h2 className="display-heading">From job post<br />to proof.</h2>
+            <h2 className="display-heading" data-motion-title data-motion-on-scroll>From job post<br /> to proof.</h2>
           </div>
-          <ol className="workflow-list">
-            {steps.map(({ title, body }) => (
-              <li key={title} data-reveal><h3>{title}</h3><p>{body}</p></li>
-            ))}
-          </ol>
+          <div className="motion-sequence-list">
+            <svg className="workflow-rail" width="1" height="100" viewBox="0 0 1 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M.5 0v100" stroke="currentColor" pathLength="1" data-motion-rail />
+            </svg>
+            <ol className="workflow-list" role="list">
+              {steps.map(({ title, body }, index) => (
+                <li key={title} data-motion-step><span className="motion-sequence-count" aria-hidden="true">0{index + 1}</span><h3>{title}</h3><p>{body}</p></li>
+              ))}
+            </ol>
+          </div>
         </section>
 
         <section className="site-wrap archive-feature">
-          <Link href="/archive" className="archive-card" data-reveal>
+          <Link href="/archive" className="archive-card" data-motion-tilt>
             <div className="archive-card-image">
-              <Image src="/archive.webp" alt="" fill sizes="(max-width: 720px) 94vw, 48vw" />
+              <Image src="/assets/archive.webp" alt="" fill sizes="(max-width: 720px) 94vw, 48vw" data-motion-art />
             </div>
             <div className="archive-card-copy">
               <p className="eyebrow">The placement archive</p>
