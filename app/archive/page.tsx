@@ -4,6 +4,7 @@ import ExperienceExplorer from "@/components/ExperienceExplorer";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import RouteArt from "@/components/motion/RouteArt";
+import MotionTitle from "@/components/motion/MotionTitle";
 
 export const metadata: Metadata = {
   title: "Placement archive",
@@ -19,7 +20,7 @@ export default function ArchivePage() {
         <ExperienceExplorer />
         <section id="about" className="site-wrap archive-about">
           <p className="eyebrow">About the archive</p>
-          <h2 data-motion-title data-motion-on-scroll>By students, for students.</h2>
+          <MotionTitle as="h2" revealOnScroll>By students, for students.</MotionTitle>
           <p>Every entry records the company, role, branch, interview rounds, questions, difficulty, and outcome. Sign in with Google to help the next batch prepare with your own experience.</p>
           <Link href="/share" className="action">Share your experience <span aria-hidden="true">↗</span></Link>
           <RouteArt route="archive" className="archive-motion-art" />

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import Link from "next/link";
 import ProofReport from "@/components/ProofReport";
 import RouteArt from "@/components/motion/RouteArt";
+import MotionTitle from "@/components/motion/MotionTitle";
 import { scrollToEvidence } from "@/components/motion/scroll";
 import { githubUsername, MAX_JOB_LENGTH, type ProofReport as Report } from "@/lib/proof-types";
 
@@ -108,7 +109,7 @@ export default function Matcher() {
       <div className="matcher-grid">
         <div className="match-intro">
           <p className="eyebrow" data-motion-intro>GitHub evidence matcher</p>
-          <h1 className="display-heading" data-motion-title>Match a<br /> job post<span data-motion-accent>.</span></h1>
+          <MotionTitle as="h1" className="display-heading">Match a<br /> job post<span data-motion-accent>.</span></MotionTitle>
           <p className="section-copy" data-motion-intro>Find the commits and projects you can point to in your next interview.</p>
           <Link className="text-link" href="/extension">Capture a job with Chrome <span aria-hidden="true">↗</span></Link>
           <RouteArt className="mt-8 max-w-md" route="match" />

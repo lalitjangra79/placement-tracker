@@ -4,6 +4,7 @@ import LandingMotion from "@/components/LandingMotion";
 import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import HeroSurface from "@/components/motion/HeroSurface";
+import MotionTitle from "@/components/motion/MotionTitle";
 import Icon, { type MotionIcon } from "@/components/motion/Icon";
 
 const preview = [
@@ -28,7 +29,7 @@ export default function Home() {
           <div className="hero-top">
             <div className="hero-copy" data-motion-parallax>
               <p className="eyebrow" data-motion-intro>An evidence-first resume</p>
-              <p className="hero-pitch" data-motion-title>Show what<br /> you’ve built.</p>
+              <MotionTitle as="p" className="hero-pitch">Show what<br /> you’ve built.</MotionTitle>
               <p className="hero-description" data-motion-intro>
                 Match a job’s requirements to the projects and commits that back up your skills.
               </p>
@@ -54,7 +55,7 @@ export default function Home() {
           <div className="site-wrap evidence-intro">
             <div>
               <p className="eyebrow">The evidence report</p>
-              <h2 className="display-heading" data-motion-title data-motion-on-scroll>Give every claim<br /> a source.</h2>
+              <MotionTitle as="h2" className="display-heading" revealOnScroll>Give every claim<br /> a source.</MotionTitle>
               <p className="section-copy">See where your public GitHub work backs up a requirement and where you need another example.</p>
               <Link className="action action-light proof-example" href="/match#example">Try an example <span aria-hidden="true">↗</span></Link>
             </div>
@@ -71,25 +72,28 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="site-wrap workflow-section" data-motion-sequence>
-          <div>
-            <p className="eyebrow">The workflow</p>
-            <h2 className="display-heading" data-motion-title data-motion-on-scroll>From job post<br /> to proof.</h2>
-          </div>
-          <div className="motion-sequence-list">
-            <svg className="workflow-rail" width="1" height="100" viewBox="0 0 1 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M.5 0v100" stroke="currentColor" pathLength="1" data-motion-rail />
-            </svg>
-            <ol className="workflow-list" role="list">
-              {steps.map(({ title, body }, index) => (
-                <li key={title} data-motion-step><span className="motion-sequence-count" aria-hidden="true">0{index + 1}</span><h3>{title}</h3><p>{body}</p></li>
-              ))}
-            </ol>
-          </div>
-        </section>
+        <div data-motion-pin-shell>
+          <section className="site-wrap workflow-section" data-motion-sequence>
+            <div>
+              <p className="eyebrow">The workflow</p>
+              <MotionTitle as="h2" className="display-heading" revealOnScroll>From job post<br /> to proof.</MotionTitle>
+              <span className="motion-workflow-counter" data-motion-step-counter aria-hidden="true">01</span>
+            </div>
+            <div className="motion-sequence-list">
+              <svg className="workflow-rail" width="1" height="100" viewBox="0 0 1 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M.5 0v100" stroke="currentColor" pathLength="1" data-motion-rail />
+              </svg>
+              <ol className="workflow-list" role="list">
+                {steps.map(({ title, body }, index) => (
+                  <li key={title} data-motion-step><span className="motion-sequence-count" aria-hidden="true">0{index + 1}</span><h3>{title}</h3><p>{body}</p></li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        </div>
 
         <section className="site-wrap archive-feature">
-          <Link href="/archive" className="archive-card" data-motion-tilt>
+          <Link href="/archive" prefetch={false} className="archive-card" data-motion-tilt>
             <div className="archive-card-image">
               <Image src="/assets/archive.webp" alt="" fill sizes="(max-width: 720px) 94vw, 48vw" data-motion-art />
             </div>

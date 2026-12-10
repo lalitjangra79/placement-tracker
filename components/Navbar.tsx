@@ -18,8 +18,8 @@ export default function Navbar() {
   const pathname = usePathname();
   const [openForPath, setOpenForPath] = useState<string | null>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const { user, loading, error, configured, signInWithGoogle, signOut } = useAuth();
   const archive = ["/archive", "/share"].includes(pathname) || pathname.startsWith("/company/");
+  const { user, loading, error, configured, signInWithGoogle, signOut } = useAuth(archive);
   const open = openForPath === pathname;
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export default function Navbar() {
   function renderLink(link: (typeof links)[number]) {
     const current = pathname === link.href;
     return (
-      <Link key={link.href} href={link.href} aria-current={current ? "page" : undefined} onClick={() => setOpenForPath(null)}>
+      <Link key={link.href} href={link.href} prefetch={link.href === "/archive" ? false : undefined} aria-current={current ? "page" : undefined} onClick={() => setOpenForPath(null)}>
         {link.label}
       </Link>
     );

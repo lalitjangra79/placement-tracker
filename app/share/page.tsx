@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import ShareForm from "@/components/ShareForm";
 import SiteFooter from "@/components/SiteFooter";
 import RouteArt from "@/components/motion/RouteArt";
+import MotionTitle from "@/components/motion/MotionTitle";
 
 export const metadata: Metadata = {
   title: "Share your experience",
@@ -26,9 +27,9 @@ export default function SharePage() {
             >
               ← Back to experiences
             </Link>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl" data-motion-title>
+            <MotionTitle as="h1" className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
               Share your interview experience
-            </h1>
+            </MotionTitle>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
               Ten minutes of writing helps juniors prepare for months. Describe
               each round honestly — the rejections are just as useful as the

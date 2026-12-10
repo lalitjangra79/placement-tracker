@@ -16,8 +16,20 @@ export default function HeroSurface({ sizes, preload = false }: { sizes: string;
     if (!node) return;
     const preference = window.matchMedia("(prefers-reduced-motion: no-preference)");
     let intersected = false;
+    let idle = 0;
 
-    const update = () => setEnabled(preference.matches && intersected);
+    const update = () => {
+      window.cancelIdleCallback?.(idle);
+      if (!preference.matches) {
+        setEnabled(false);
+      } else if (intersected) {
+        if (typeof window.requestIdleCallback === "function") {
+          idle = window.requestIdleCallback(() => setEnabled(true), { timeout: 900 });
+        } else {
+          setEnabled(true);
+        }
+      }
+    };
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         intersected = true;
@@ -30,6 +42,7 @@ export default function HeroSurface({ sizes, preload = false }: { sizes: string;
     return () => {
       observer.disconnect();
       preference.removeEventListener("change", update);
+      window.cancelIdleCallback?.(idle);
     };
   }, []);
 

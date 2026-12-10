@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { gsap, motion, registerMotion, useGSAP } from "@/lib/motion";
 import styles from "./motion.module.css";
+import { activeMain } from "./visible";
 
 const hidden = "inset(0 0 100% 0)";
 const covered = "inset(0 0 0% 0)";
@@ -94,8 +95,9 @@ export function PageTransition() {
     viewSwap.current = null;
 
     const frame = window.requestAnimationFrame(() => {
-      const main = document.getElementById("main");
-      const target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+      const main = activeMain();
+      const id = window.location.hash.slice(1);
+      const target = id ? main?.querySelector(`#${CSS.escape(id)}`) : null;
       if (main && !target) {
         main.tabIndex = -1;
         main.focus({ preventScroll: true });

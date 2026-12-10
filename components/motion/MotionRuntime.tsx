@@ -11,6 +11,7 @@ import { setScrollController } from "./scroll";
 import { useSplitReveal } from "./hooks/useSplitReveal";
 import { bindMagnetic } from "./hooks/useMagnetic";
 import { useScrollScenes } from "./hooks/useScrollScenes";
+import { visibleNodes } from "./visible";
 
 const Cursor = dynamic(() => import("./Cursor"), { ssr: false });
 
@@ -54,11 +55,11 @@ export default function MotionRuntime() {
     registerMotion();
     const media = gsap.matchMedia();
     media.add(motion.media.full, () => {
-      const header = document.querySelector<HTMLElement>(".site-header");
+      const header = visibleNodes<HTMLElement>(".site-header")[0];
       const nav = header?.querySelector<HTMLElement>(".nav-links");
       const indicator = nav?.querySelector<HTMLElement>("[data-motion-indicator]");
       const progress = scope.current?.querySelector("[data-motion-progress]");
-      const logo = document.querySelector("[data-motion-footer]");
+      const logo = visibleNodes("[data-motion-footer]")[0];
 
       if (progress) gsap.fromTo(progress, { scaleX: 0 }, {
         scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: true },
@@ -120,7 +121,7 @@ export default function MotionRuntime() {
       };
     });
     media.add(`${motion.media.full} and ${motion.media.pointer}`, () => {
-      const dispose = gsap.utils.toArray<HTMLElement>("[data-motion-magnetic]").map(bindMagnetic);
+      const dispose = visibleNodes<HTMLElement>("[data-motion-magnetic]").map(bindMagnetic);
       return () => dispose.forEach((fn) => fn());
     });
     return () => media.revert();

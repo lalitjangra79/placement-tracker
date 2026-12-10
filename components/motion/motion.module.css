@@ -199,8 +199,12 @@
 }
 
 .scope :global(.motion-sequence-list) { position: relative; }
+.scope :global([data-motion-pinned]) { padding-block-end: var(--motion-pin-distance); }
+.scope :global([data-motion-pinned] > [data-motion-sequence]) { position: sticky; top: var(--motion-pin-top); }
 .scope :global(.motion-sequence-list > ol > li) { padding-inline-start: 1rem; }
 .scope :global(.motion-sequence-count) { font: 500 .78rem/1.5 var(--font-geist-mono), monospace; }
+.scope :global(.motion-workflow-counter) { display: none; margin-block-start: 18px; font: 500 1.2rem/1 var(--font-geist-mono), monospace; }
+.scope :global([data-sequence-active]:not([data-sequence-active="0"]) .motion-workflow-counter) { display: inline-block; }
 
 .scope :global([data-motion-step] h3),
 .scope :global([data-motion-step] .motion-sequence-count) { transition: color .2s; }
@@ -214,12 +218,19 @@
 }
 
 .scope :global(.proof-example) {
+  position: relative;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
-  background-image: linear-gradient(var(--motion-signal), var(--motion-signal));
-  background-position: 15px calc(100% - 8px);
-  background-repeat: no-repeat;
-  background-size: 0 1px;
+}
+.scope :global(.proof-example::after) {
+  position: absolute;
+  inset: auto 15px 8px;
+  height: 1px;
+  content: "";
+  background: var(--motion-signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
 }
 
 .scope :global(.proof-gap-indicator) {
@@ -251,7 +262,17 @@
 .scope :global(.match-form input:focus-visible),
 .scope :global(.match-form textarea:focus-visible) {
   outline-color: var(--ink);
+}
+.scope :global(.match-form label) { position: relative; }
+.scope :global(.match-form label:has(input:focus-visible, textarea:focus-visible)::after) {
+  content: "";
+  position: absolute;
+  inset: auto 1px 1px;
+  height: 2px;
+  background: var(--motion-signal);
+  transform-origin: left;
   animation: input-focus .2s var(--ease);
+  pointer-events: none;
 }
 
 .scope :global(.archive-motion-card) { transition: transform .24s var(--ease), opacity .2s; }
@@ -269,7 +290,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global(html[data-site-motion]) .scope :global(.proof-example) { animation: draw-underline 2.8s var(--ease) 1s infinite; }
+  :global(html[data-site-motion]) .scope :global(.proof-example::after) { animation: draw-underline 2.8s var(--ease) 1s infinite; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -288,10 +309,9 @@
   to { transform: scaleX(.86); }
 }
 @keyframes input-focus {
-  from { outline-offset: 1px; }
-  to { outline-offset: 4px; }
+  from { transform: scaleX(0); }
 }
 @keyframes draw-underline {
-  20%, 65% { background-size: calc(100% - 30px) 1px; }
-  90% { background-size: 0 1px; }
+  20%, 65% { transform: scaleX(1); }
+  90% { transform: scaleX(0); }
 }

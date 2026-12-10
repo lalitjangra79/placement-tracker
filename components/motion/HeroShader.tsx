@@ -6,7 +6,10 @@ import { gsap, motion, registerMotion, ScrollTrigger, useGSAP } from "@/lib/moti
 import { fragment, vertex } from "./shader/evidence.glsl";
 import styles from "./motion.module.css";
 
-const renderBudget = { maxDpr: 1.5, maxPixelWidth: 960, mobileMaxWidth: 620, mobileBreakpoint: 768, follow: 0.09, minFrameInterval: 25 };
+const renderBudget = {
+  maxDpr: 1.5, maxPixelWidth: 840, mobileMaxWidth: 560, softwareMaxWidth: 460,
+  mobileBreakpoint: 768, follow: 0.16, minFrameInterval: 32, scrollIdleMs: 120,
+};
 
 function rgb(color: string, fallback: string) {
   const hex = /^#[\da-f]{6}$/i.test(color.trim()) ? color.trim() : fallback;
@@ -21,7 +24,7 @@ export default function HeroShader() {
     const stage = element?.parentElement;
     if (!element || !stage) return;
     const firstContext = element.getContext("webgl", { alpha: false, depth: false, antialias: false, powerPreference: "low-power" });
-    if (!firstContext) {
+    if (!firstContext || firstContext.isContextLost() || !firstContext.getExtension("OES_vertex_array_object")) {
       element.dataset.shaderFallback = "webgl";
       return;
     }
@@ -32,6 +35,8 @@ export default function HeroShader() {
       premultipliedAlpha: false, powerPreference: "low-power",
     });
     const { gl } = renderer;
+    const details = gl.getExtension("WEBGL_debug_renderer_info");
+    const software = details && /swiftshader|llvmpipe|software/i.test(gl.getParameter(details.UNMASKED_RENDERER_WEBGL));
     const geometry = new Triangle(gl);
     const texture = new Texture(gl, { generateMipmaps: false, minFilter: gl.LINEAR, magFilter: gl.LINEAR });
     // OGL otherwise attempts to set TEXTURE_WRAP_R on WebGL 1's 2D texture.
@@ -56,7 +61,6 @@ export default function HeroShader() {
       geometry.remove();
       program.remove();
       gl.deleteTexture(texture.texture);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
       return;
     }
     const mesh = new Mesh(gl, { geometry, program });
@@ -64,17 +68,19 @@ export default function HeroShader() {
     const pointer = new Vec2(0.52, 0.53);
     let reveal: gsap.core.Tween | undefined;
     let frame = 0;
+    let scrollIdle = 0;
     let elapsed = 0;
     let lastFrame = 0;
     let onScreen = false;
     let ready = false;
     let lost = false;
     let hasSize = false;
+    let scrolling = false;
 
     function draw(now: number) {
       if (!element) return;
       frame = 0;
-      if (!ready || !onScreen || !hasSize || document.hidden || lost) return;
+      if (!ready || !onScreen || !hasSize || document.hidden || lost || scrolling) return;
       const delta = lastFrame ? now - lastFrame : renderBudget.minFrameInterval;
       if (delta >= renderBudget.minFrameInterval) {
         elapsed += Math.min(delta, 50) / 1000;
@@ -92,7 +98,7 @@ export default function HeroShader() {
 
     function sync() {
       if (!element) return;
-      if (ready && onScreen && hasSize && !document.hidden && !lost) {
+      if (ready && onScreen && hasSize && !document.hidden && !lost && !scrolling) {
         reveal?.resume();
         element.dataset.shaderRunning = "";
         if (!frame) frame = window.requestAnimationFrame(draw);
@@ -105,13 +111,24 @@ export default function HeroShader() {
       }
     }
 
+    function keepLastFrameDuringScroll() {
+      if (!onScreen) return;
+      if (!scrolling) {
+        scrolling = true;
+        sync();
+      }
+      window.clearTimeout(scrollIdle);
+      scrollIdle = window.setTimeout(() => { scrolling = false; sync(); }, renderBudget.scrollIdleMs);
+    }
+
     function resize() {
       if (!stage) return;
       const width = stage.clientWidth;
       const height = stage.clientHeight;
       hasSize = width > 0 && height > 0;
       if (hasSize) {
-        const pixelWidth = width < renderBudget.mobileBreakpoint ? renderBudget.mobileMaxWidth : renderBudget.maxPixelWidth;
+        const deviceWidth = width < renderBudget.mobileBreakpoint ? renderBudget.mobileMaxWidth : renderBudget.maxPixelWidth;
+        const pixelWidth = software ? Math.min(deviceWidth, renderBudget.softwareMaxWidth) : deviceWidth;
         renderer.dpr = Math.min(window.devicePixelRatio || 1, renderBudget.maxDpr, pixelWidth / width);
         renderer.setSize(width, height);
         uniforms.uResolution.value.set(gl.canvas.width, gl.canvas.height);
@@ -155,9 +172,11 @@ export default function HeroShader() {
     stage.addEventListener("pointerleave", resetPointer);
     element.addEventListener("webglcontextlost", contextLost);
     document.addEventListener("visibilitychange", sync);
+    window.addEventListener("scroll", keepLastFrameDuringScroll, { passive: true });
 
     return () => {
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(scrollIdle);
       bounds.disconnect();
       visibility.disconnect();
       trigger.kill();
@@ -168,12 +187,12 @@ export default function HeroShader() {
       stage.removeEventListener("pointerleave", resetPointer);
       element.removeEventListener("webglcontextlost", contextLost);
       document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("scroll", keepLastFrameDuringScroll);
       delete element.dataset.shaderActive;
       delete element.dataset.shaderRunning;
       geometry.remove();
       program.remove();
       gl.deleteTexture(texture.texture);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
   }, { scope: canvas });
 

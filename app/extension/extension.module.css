@@ -441,6 +441,7 @@
 
 .installArt { width: min(100%, 34rem); margin-block-start: 25px; margin-inline-start: auto; }
 .stepIcon { margin-block-start: 9px; color: var(--muted); width: 22px; height: 22px; }
+.installSequence:global([data-sequence-active]:not([data-sequence-active="0"])) .step:not(:global([data-step-active])) .stepIcon { opacity: 0; }
 .step:global([data-step-active]) .stepIcon { color: var(--ink); background: var(--signal); }
 .step:global([data-step-active]) .stepIcon use,
 .copyCheck use { stroke-dasharray: 1; animation: draw-step .45s var(--motion-ease) both; }

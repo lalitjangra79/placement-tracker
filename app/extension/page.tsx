@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import SiteFooter from "@/components/SiteFooter";
 import CopyAddress from "./CopyAddress";
 import HeroSurface from "@/components/motion/HeroSurface";
+import MotionTitle from "@/components/motion/MotionTitle";
 import Icon from "@/components/motion/Icon";
 import RouteArt from "@/components/motion/RouteArt";
 import styles from "./extension.module.css";
@@ -28,9 +29,9 @@ export default function ExtensionPage() {
             <p className={styles.eyebrow}><span aria-hidden="true" />Chrome extension</p>
             <a className={styles.jump} href="#install">Install and capture <span aria-hidden="true">↘</span></a>
           </div>
-          <h1 className={styles.headline} id="extension-title" aria-label="Match from the job post." data-motion-title>
+          <MotionTitle as="h1" className={styles.headline} id="extension-title" aria-label="Match from the job post.">
             Match from<br /> the job post<span className={styles.period} data-motion-accent>.</span>
-          </h1>
+          </MotionTitle>
           <p className={styles.description} data-motion-intro>
             Capture the listing you’re reading and open its evidence report in the web matcher.
           </p>
@@ -51,42 +52,44 @@ export default function ExtensionPage() {
               <span className={styles.browserTab}>Evidence report</span>
             </div>
             <div className={styles.viewport}>
-              <HeroSurface sizes="(max-width: 720px) 90vw, (max-width: 1600px) 91vw, 1400px" />
+              <HeroSurface sizes="(max-width: 720px) 90vw, (max-width: 1600px) 91vw, 1400px" preload />
             </div>
           </div>
         </div>
 
         <section className={`${styles.wrap} ${styles.install}`} id="install" aria-labelledby="install-title">
-          <h2 className={styles.sectionTitle} data-motion-title data-motion-on-scroll id="install-title">Install and capture</h2>
-          <div data-motion-sequence className={styles.installSequence}>
-          <ol className={styles.steps} role="list">
-            <li className={`${styles.grid} ${styles.step}`} data-motion-step>
-              <span className={styles.number} aria-hidden="true">01</span>
-              <h3>Unzip the download.</h3>
-              <div className={styles.stepDetail}>
-                <p>Keep the extracted folder somewhere you can find it again.</p><Icon name="zip" className={styles.stepIcon} />
-              </div>
-            </li>
-            <li className={`${styles.grid} ${styles.step}`} data-motion-step>
-              <span className={styles.number} aria-hidden="true">02</span>
-              <h3>Load the extension in Chrome.</h3>
-              <div className={styles.stepDetail}>
-                <p>
-                  Open <code>{extensionsAddress}</code>, turn on Developer mode, and choose Load unpacked.
-                  Select the extracted folder containing <code>manifest.json</code>.
-                </p>
-                <CopyAddress address={extensionsAddress} />
-                <Icon name="toggle" className={styles.stepIcon} />
-              </div>
-            </li>
-            <li className={`${styles.grid} ${styles.step}`} data-motion-step>
-              <span className={styles.number} aria-hidden="true">03</span>
-              <h3>Open a job and click the extension.</h3>
-              <div className={styles.stepDetail}>
-                <p>Enter a GitHub profile and choose Match this job. You can select text first to capture only that part of the posting.</p><Icon name="extension" className={styles.stepIcon} />
-              </div>
-            </li>
-          </ol>
+          <MotionTitle as="h2" className={styles.sectionTitle} revealOnScroll id="install-title">Install and capture</MotionTitle>
+          <div data-motion-pin-shell>
+            <div data-motion-sequence className={styles.installSequence}>
+              <ol className={styles.steps} role="list">
+                <li className={`${styles.grid} ${styles.step}`} data-motion-step>
+                  <span className={styles.number} aria-hidden="true">01</span>
+                  <h3>Unzip the download.</h3>
+                  <div className={styles.stepDetail}>
+                    <p>Keep the extracted folder somewhere you can find it again.</p><Icon name="zip" className={styles.stepIcon} />
+                  </div>
+                </li>
+                <li className={`${styles.grid} ${styles.step}`} data-motion-step>
+                  <span className={styles.number} aria-hidden="true">02</span>
+                  <h3>Load the extension in Chrome.</h3>
+                  <div className={styles.stepDetail}>
+                    <p>
+                      Open <code>{extensionsAddress}</code>, turn on Developer mode, and choose Load unpacked.
+                      Select the extracted folder containing <code>manifest.json</code>.
+                    </p>
+                    <CopyAddress address={extensionsAddress} />
+                    <Icon name="toggle" className={styles.stepIcon} />
+                  </div>
+                </li>
+                <li className={`${styles.grid} ${styles.step}`} data-motion-step>
+                  <span className={styles.number} aria-hidden="true">03</span>
+                  <h3>Open a job and click the extension.</h3>
+                  <div className={styles.stepDetail}>
+                    <p>Enter a GitHub profile and choose Match this job. You can select text first to capture only that part of the posting.</p><Icon name="extension" className={styles.stepIcon} />
+                  </div>
+                </li>
+              </ol>
+            </div>
           </div>
           <RouteArt route="extension" className={styles.installArt} />
         </section>
@@ -94,7 +97,7 @@ export default function ExtensionPage() {
         <section className={styles.closing} aria-labelledby="closing-title">
           <div className={`${styles.wrap} ${styles.grid} ${styles.closingInner}`}>
             <span className={styles.closingRing} data-motion-ring aria-hidden="true" />
-            <h2 className={styles.sectionTitle} id="closing-title" data-motion-title="words" data-motion-on-scroll>Ready to match<br /> a job?</h2>
+            <MotionTitle as="h2" className={styles.sectionTitle} id="closing-title" mode="words" revealOnScroll>Ready to match<br /> a job?</MotionTitle>
             <a className={`${styles.button} ${styles.primary} ${styles.largeButton}`} href={archive} download data-motion-magnetic>
               Download for Chrome <span aria-hidden="true">↓</span>
             </a>

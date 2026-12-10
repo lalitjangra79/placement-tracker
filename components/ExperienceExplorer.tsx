@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { difficultyStyles, initialsFor, outcomeStyles, popularSearches, titleCase, type Experience } from "@/lib/experiences";
 import { useExperiences } from "@/lib/use-experiences";
 import { useArchiveFlip } from "@/components/motion/hooks/useArchiveFlip";
+import MotionTitle from "@/components/motion/MotionTitle";
 
 function searchText(item: Experience) {
   return [
@@ -375,10 +376,10 @@ export default function ExperienceExplorer() {
                 } from seniors`}
           </span>
 
-          <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl" data-motion-title>
+          <MotionTitle as="h1" className="mt-6 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
             Learn from seniors who
             <br className="hidden sm:block" /> cracked the interview.
-          </h1>
+          </MotionTitle>
           <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
             Real rounds, real questions and honest outcomes from your college.
             Search a company and read exactly what to expect.
