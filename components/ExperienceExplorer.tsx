@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { difficultyStyles, initialsFor, outcomeStyles, popularSearches, titleCase, type Experience } from "@/lib/experiences";
 import { useExperiences } from "@/lib/use-experiences";
+import { useArchiveFlip } from "@/components/motion/hooks/useArchiveFlip";
 
 function searchText(item: Experience) {
   return [
@@ -142,7 +143,7 @@ function ExperienceCard({
   companyName: string;
 }) {
   return (
-    <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+    <article className="archive-motion-card flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-700 ring-1 ring-indigo-100">
@@ -152,6 +153,7 @@ function ExperienceCard({
             <h3 className="text-sm font-semibold text-slate-900">
               <Link
                 href={`/company/${encodeURIComponent(item.companyKey)}`}
+                data-company-transition
                 className="transition-colors hover:text-indigo-600"
               >
                 {companyName}
@@ -353,10 +355,11 @@ export default function ExperienceExplorer() {
     setOutcomeFilter("");
   };
 
+  const { grid, snapshot } = useArchiveFlip(results);
   const loading = experiences === null && loadError === null;
 
   return (
-    <>
+    <div onChangeCapture={snapshot} onClickCapture={snapshot}>
       <section className="relative overflow-hidden border-b border-slate-200 bg-white">
         <div
           aria-hidden="true"
@@ -372,7 +375,7 @@ export default function ExperienceExplorer() {
                 } from seniors`}
           </span>
 
-          <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl" data-motion-title>
             Learn from seniors who
             <br className="hidden sm:block" /> cracked the interview.
           </h1>
@@ -579,9 +582,9 @@ export default function ExperienceExplorer() {
             </button>
           </div>
         ) : (
-          <ul className="mt-8 grid items-stretch gap-5 sm:grid-cols-2">
+          <ul className="mt-8 grid items-stretch gap-5 sm:grid-cols-2" ref={grid} data-archive-results data-motion-reading>
             {results.map((item) => (
-              <li key={item.id} className="h-full">
+              <li key={item.id} className="h-full" data-flip-id={item.id} data-motion-row>
                 <ExperienceCard
                   item={item}
                   companyName={companyLabels.get(item.companyKey) ?? item.company}
@@ -616,6 +619,6 @@ export default function ExperienceExplorer() {
           </div>
         </section>
       ) : null}
-    </>
+    </div>
   );
 }
