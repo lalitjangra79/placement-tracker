@@ -3,11 +3,13 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import ShareForm from "@/components/ShareForm";
 import SiteFooter from "@/components/SiteFooter";
+import RouteArt from "@/components/motion/RouteArt";
 
 export const metadata: Metadata = {
   title: "Share your experience",
   description:
     "Tell juniors about the rounds, the questions and the outcome of your campus interview.",
+  openGraph: { images: [{ url: "/assets/og-share.webp", width: 1200, height: 630, alt: "Share your interview experience" }] },
 };
 
 export default function SharePage() {
@@ -15,7 +17,7 @@ export default function SharePage() {
     <>
       <Navbar />
 
-      <main className="archive-surface flex-1" id="main">
+      <main className="archive-surface flex-1" id="main" tabIndex={-1}>
         <section className="border-b border-slate-200 bg-white">
           <div className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
             <Link
@@ -24,7 +26,7 @@ export default function SharePage() {
             >
               ← Back to experiences
             </Link>
-            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+            <h1 className="mt-4 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl" data-motion-title>
               Share your interview experience
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
@@ -36,6 +38,7 @@ export default function SharePage() {
         </section>
 
         <div className="mx-auto w-full max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
+          <RouteArt route="share" className="share-motion-art" />
           <ShareForm />
         </div>
       </main>

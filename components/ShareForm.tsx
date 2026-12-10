@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { useAuth } from "@/components/AuthProvider";
 import { getFirebaseDb } from "@/lib/firebase";
+import Icon from "@/components/motion/Icon";
+import { motion } from "@/lib/motion-tokens";
 
 const roundTypes = ["Aptitude", "Coding", "Technical", "HR"] as const;
 type RoundType = (typeof roundTypes)[number];
@@ -205,7 +208,11 @@ export default function ShareForm() {
         name: user.displayName ?? user.email ?? "Anonymous",
         createdAt: serverTimestamp(),
       });
-      setSaved(true);
+      if (document.startViewTransition && window.matchMedia(motion.media.full).matches) {
+        document.startViewTransition(() => flushSync(() => setSaved(true)));
+      } else {
+        setSaved(true);
+      }
     } catch (saveError) {
       setSubmitError(messageForSaveError(saveError));
     } finally {
@@ -270,22 +277,11 @@ export default function ShareForm() {
 
   if (saved) {
     return (
-      <div className="rounded-3xl border border-emerald-200 bg-emerald-50/60 px-6 py-14 text-center shadow-sm sm:px-12">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-6 w-6"
-          >
-            <path d="m5 12.5 4.5 4.5L19 7.5" />
-          </svg>
+      <div className="rounded-3xl border border-emerald-200 bg-emerald-50/60 px-6 py-14 text-center shadow-sm sm:px-12" data-motion-share data-share-result>
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white" data-share-check>
+          <Icon name="check" className="h-6 w-6" />
         </span>
-        <h2 className="mt-5 text-xl font-semibold tracking-tight text-slate-900">
+        <h2 className="mt-5 text-xl font-semibold tracking-tight text-slate-900" data-share-group role="status">
           Thanks for sharing!
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
@@ -314,6 +310,7 @@ export default function ShareForm() {
   return (
     <form
       onSubmit={handleSubmit}
+      data-motion-share data-share-result
       className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
     >
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-5">
@@ -330,7 +327,7 @@ export default function ShareForm() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+      <div className="mt-6 grid gap-5 sm:grid-cols-2" data-share-group>
         <Field label="Company" htmlFor="company">
           <input
             id="company"
@@ -385,7 +382,7 @@ export default function ShareForm() {
         </Field>
       </div>
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+      <div className="mt-6 grid gap-5 sm:grid-cols-2" data-share-group>
         <div>
           <span className={labelClass}>Overall difficulty</span>
           <div className="mt-2 flex gap-2">
@@ -429,7 +426,7 @@ export default function ShareForm() {
         </div>
       </div>
 
-      <div className="mt-8 border-t border-slate-100 pt-6">
+      <div className="mt-8 border-t border-slate-100 pt-6" data-share-group>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h3 className="text-base font-semibold tracking-tight text-slate-900">
@@ -540,6 +537,7 @@ export default function ShareForm() {
       {submitError ? (
         <p
           role="alert"
+          data-share-error
           className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
         >
           {submitError}
