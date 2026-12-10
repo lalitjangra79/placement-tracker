@@ -3,7 +3,7 @@ import { MAX_REQUIREMENTS, type Evidence, type RequirementMatch } from "./proof-
 const skillAliases: Record<string, string[]> = {
   TypeScript: ["typescript", ".ts", ".tsx"], JavaScript: ["javascript", "ecmascript", ".js", ".mjs", ".jsx"],
   React: ["react", "reactjs", "react.js"], "React Native": ["react native", "react-native"],
-  "Next.js": ["next.js", "nextjs", "next.config"], Vue: ["vue", "vuejs", "vue.js", ".vue"],
+  "Next.js": ["next.js", "nextjs", "next.config", "next/image", "next/link", "next/navigation", "next/server"], Vue: ["vue", "vuejs", "vue.js", ".vue"],
   Angular: ["angular", "angularjs", "@angular"], Svelte: ["svelte", "sveltekit"],
   HTML: ["html", "html5", ".html"], CSS: ["css", "css3", "scss", ".css"], Tailwind: ["tailwind", "tailwindcss"],
   Python: ["python", ".py"], Django: ["django"], Flask: ["flask"], FastAPI: ["fastapi"],

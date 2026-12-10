@@ -26,6 +26,22 @@ type Commit = {
 type Readme = { content: string; encoding: string; html_url: string | null };
 type CommitFiles = { files?: { filename: string; patch?: string }[] };
 
+const dependencyFile = /(?:^|\/)(?:package\.json|requirements[^/]*\.txt|pyproject\.toml|Cargo\.toml|go\.mod|Gemfile|composer\.json|pom\.xml|build\.gradle(?:\.kts)?|[^/]+\.csproj)$/i;
+const ignoredFile = /(?:lock\.(?:json|ya?ml)|\.lock$|(?:^|\/)(?:README\b|docs\/|examples?\/|fixtures?\/)|\.(?:md|mdx|txt)$)/i;
+const codeReference = /^(?:(?:import|export)\s+.+\sfrom\s+["']|import\s+(?:["']|[\w.]+(?:\s+as\s+\w+)?$)|from\s+[\w.]+\s+import\b|using\s+[\w.]+;|use\s+\w+::|require\s*(?:\(|["'])|(?:const|let|var)\s+.*\b(?:require|import)\s*\(\s*["']|(?:apiVersion|image):\s*\S+|FROM\s+\S+)/;
+const kubernetesApi = /^[ +]apiVersion:\s*(?:apps|batch|rbac\.authorization\.k8s\.io|networking\.k8s\.io|apiextensions\.k8s\.io)\/v\d/m;
+
+function commitSignals(file: { filename: string; patch?: string }) {
+  const isDependencyFile = dependencyFile.test(file.filename);
+  const patch = file.patch ?? "";
+  const changedLines = patch.split("\n").filter((line) => /^\+[^+]/.test(line));
+  const excerpts = changedLines.map((line) => line.slice(1, 201).trim()).filter((line) =>
+    isDependencyFile ? !/^["']?(?:description|keywords|homepage|author)["']?\s*[:=]/i.test(line) : codeReference.test(line),
+  );
+  const platform = /\.ya?ml$/i.test(file.filename) && kubernetesApi.test(patch) ? ["Kubernetes"] : [];
+  return [file.filename, ...platform, ...excerpts.slice(0, 20)];
+}
+
 export class GitHubError extends Error {
   constructor(readonly status: number, message: string) { super(message); }
 }
@@ -80,16 +96,13 @@ async function collectRepository(repository: Repository, username: string) {
   const details = await Promise.all(authored.slice(0, DETAILED_COMMITS_PER_REPOSITORY).map(({ sha }) =>
     optional(github<CommitFiles>(`${path}/commits/${encodeURIComponent(sha)}`, true))));
   const commitEvidence: Evidence[] = authored.map((commit, index) => {
-    const files = details[index]?.files?.filter(({ filename }) => !/(?:lock\.(?:json|ya?ml)|\.lock$|(?:^|\/)README\b)/i.test(filename)).slice(0, 30) ?? [];
-    const excerpts = files.flatMap(({ filename, patch }) => [filename,
-      ...(patch ?? "").split("\n").filter((line) => /^\+[^+]/.test(line)).slice(0, 15).map((line) => line.slice(1, 200)),
-    ]);
+    const files = details[index]?.files?.filter(({ filename }) => dependencyFile.test(filename) || !ignoredFile.test(filename)).slice(0, 50) ?? [];
     return {
       kind: "commit",
       title: commit.commit.message.split("\n")[0].trim().slice(0, 130) || commit.sha.slice(0, 7),
       repository: repository.full_name,
       url: commit.html_url,
-      text: [commit.commit.message.slice(0, 2_000), ...excerpts].join("\n"),
+      text: [commit.commit.message.slice(0, 2_000), ...files.flatMap(commitSignals)].join("\n"),
       files: files.map(({ filename }) => filename),
     };
   });
