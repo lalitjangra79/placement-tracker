@@ -2,23 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import ShareForm from "@/components/ShareForm";
+import SiteFooter from "@/components/SiteFooter";
 
 export const metadata: Metadata = {
-  title: "Share your experience — PlacementTracker",
+  title: "Share your experience",
   description:
     "Tell juniors about the rounds, the questions and the outcome of your campus interview.",
 };
 
 export default function SharePage() {
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-slate-50">
+    <>
       <Navbar />
 
-      <main className="flex-1">
+      <main className="archive-surface flex-1" id="main">
         <section className="border-b border-slate-200 bg-white">
           <div className="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
             <Link
-              href="/"
+              href="/archive#experiences"
               className="text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
             >
               ← Back to experiences
@@ -39,15 +40,7 @@ export default function SharePage() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:px-8">
-          <p>
-            <span className="font-semibold text-slate-900">PlacementTracker</span>{" "}
-            — built by students, for students.
-          </p>
-          <p>© 2026 PlacementTracker. All rights reserved.</p>
-        </div>
-      </footer>
-    </div>
+      <SiteFooter />
+    </>
   );
 }

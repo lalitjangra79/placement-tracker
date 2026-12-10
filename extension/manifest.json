@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Proof of Work Resume",
+  "version": "1.0.0",
+  "description": "Match a job listing to public GitHub projects and authored commits.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "action": {
+    "default_title": "Match this job",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

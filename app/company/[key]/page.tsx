@@ -2,22 +2,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import CompanyProfile from "@/components/CompanyProfile";
+import SiteFooter from "@/components/SiteFooter";
 
 function CompanyShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-slate-50">
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:px-8">
-          <p>
-            <span className="font-semibold text-slate-900">PlacementTracker</span>{" "}
-            — built by students, for students.
-          </p>
-          <p>© 2026 PlacementTracker. All rights reserved.</p>
-        </div>
-      </footer>
-    </div>
+    <>
+      <Suspense fallback={null}><Navbar /></Suspense>
+      <main className="archive-surface flex-1" id="main">{children}</main>
+      <SiteFooter />
+    </>
   );
 }
 
@@ -71,7 +64,7 @@ export default function CompanyPage({
       <div className="mx-auto w-full max-w-6xl px-5 pb-14 sm:px-8">
         <p className="text-xs text-slate-500">
           Looking for another company?{" "}
-          <Link href="/" className="font-semibold text-indigo-600 hover:text-indigo-500">
+          <Link href="/archive#experiences" className="font-semibold text-indigo-600 hover:text-indigo-500">
             Browse all experiences
           </Link>
         </p>

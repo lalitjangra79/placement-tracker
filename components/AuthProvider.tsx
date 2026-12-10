@@ -59,10 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const auth = getFirebaseAuth();
-    if (!auth) {
-      setLoading(false);
-      return;
-    }
+    if (!auth) return;
 
     return onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);

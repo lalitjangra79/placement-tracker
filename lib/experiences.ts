@@ -82,3 +82,23 @@ export const popularSearches = [
   "Case Study",
   "SQL",
 ];
+
+export const outcomeStyles: Record<string, string> = {
+  selected: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  rejected: "bg-rose-50 text-rose-700 ring-rose-200",
+};
+
+export const difficultyStyles: Record<string, string> = {
+  easy: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  medium: "bg-amber-50 text-amber-700 ring-amber-200",
+  hard: "bg-rose-50 text-rose-700 ring-rose-200",
+};
+
+export function titleCase(value: string) {
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
+}
+
+export function initialsFor(company: string) {
+  return company.trim().split(/\s+/).filter(Boolean).slice(0, 2)
+    .map((part) => part[0]).join("").toUpperCase() || "?";
+}

@@ -1,47 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import {
-  collection,
-  getDocs,
-  orderBy,
-  query as firestoreQuery,
-} from "firebase/firestore";
-import { getFirebaseDb } from "@/lib/firebase";
-import {
-  popularSearches,
-  toExperience,
-  type Experience,
-} from "@/lib/experiences";
-
-const outcomeStyles: Record<string, string> = {
-  selected: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  rejected: "bg-rose-50 text-rose-700 ring-rose-200",
-};
-
-const difficultyStyles: Record<string, string> = {
-  easy: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  medium: "bg-amber-50 text-amber-700 ring-amber-200",
-  hard: "bg-rose-50 text-rose-700 ring-rose-200",
-};
-
-function titleCase(value: string) {
-  return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
-}
-
-function initialsFor(company: string) {
-  return (
-    company
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() || "?"
-  );
-}
+import { useMemo, useState } from "react";
+import { difficultyStyles, initialsFor, outcomeStyles, popularSearches, titleCase, type Experience } from "@/lib/experiences";
+import { useExperiences } from "@/lib/use-experiences";
 
 function searchText(item: Experience) {
   return [
@@ -302,42 +264,9 @@ export default function ExperienceExplorer() {
   const [yearFilter, setYearFilter] = useState("");
   const [difficultyFilter, setDifficultyFilter] = useState("");
   const [outcomeFilter, setOutcomeFilter] = useState("");
-  const [experiences, setExperiences] = useState<Experience[] | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    const db = getFirebaseDb();
-
-    if (!db) {
-      setLoadError(
-        "Firebase is not configured yet. Add your NEXT_PUBLIC_FIREBASE_* keys to .env.local and reload the page to load experiences.",
-      );
-      return () => {
-        active = false;
-      };
-    }
-
-    getDocs(
-      firestoreQuery(collection(db, "experiences"), orderBy("createdAt", "desc")),
-    )
-      .then((snapshot) => {
-        if (!active) return;
-        setExperiences(
-          snapshot.docs.map((doc) => toExperience(doc.id, doc.data())),
-        );
-      })
-      .catch(() => {
-        if (!active) return;
-        setLoadError(
-          "We could not load experiences right now. Please refresh the page and try again.",
-        );
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+  const state = useExperiences();
+  const experiences = state.status === "ready" ? state.items : null;
+  const loadError = state.status === "error" ? state.message : null;
 
   // Group name variants ("tcs", "TCS", "Tcs") by companyKey and show the
   // spelling most entries used, so one company reads as one company.

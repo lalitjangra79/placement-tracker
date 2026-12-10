@@ -1,47 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { getFirebaseDb } from "@/lib/firebase";
-import { toExperience, type Experience } from "@/lib/experiences";
+import { useMemo } from "react";
+import { difficultyStyles, initialsFor, outcomeStyles, titleCase, type Experience } from "@/lib/experiences";
+import { useExperiences } from "@/lib/use-experiences";
 
 const roundTypeOrder = ["Aptitude", "Coding", "Technical", "HR"];
 const difficultyLevels = ["easy", "medium", "hard"] as const;
-
-const outcomeStyles: Record<string, string> = {
-  selected: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  rejected: "bg-rose-50 text-rose-700 ring-rose-200",
-};
-
-const difficultyStyles: Record<string, string> = {
-  easy: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  medium: "bg-amber-50 text-amber-700 ring-amber-200",
-  hard: "bg-rose-50 text-rose-700 ring-rose-200",
-};
 
 const difficultyBarStyles: Record<string, string> = {
   easy: "bg-emerald-400",
   medium: "bg-amber-400",
   hard: "bg-rose-400",
 };
-
-function titleCase(value: string) {
-  return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
-}
-
-function initialsFor(company: string) {
-  return (
-    company
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0])
-      .join("")
-      .toUpperCase() || "?"
-  );
-}
 
 function roundTypeName(value: string) {
   const raw = value.trim();
@@ -65,11 +36,6 @@ type RoundGroup = {
   experienceCount: number;
   questions: QuestionMention[];
 };
-
-type LoadState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; items: Experience[] };
 
 function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
@@ -107,52 +73,12 @@ function LoadingState() {
 }
 
 export default function CompanyProfile({ companyKey }: { companyKey: string }) {
-  const [state, setState] = useState<LoadState>({ status: "loading" });
-
-  useEffect(() => {
-    let active = true;
-    setState({ status: "loading" });
-
-    const db = getFirebaseDb();
-    if (!db) {
-      setState({
-        status: "error",
-        message:
-          "Firebase is not configured yet. Add your NEXT_PUBLIC_FIREBASE_* keys to .env.local and reload the page.",
-      });
-      return () => {
-        active = false;
-      };
-    }
-
+  const state = useExperiences();
+  const experiences = state.status === "ready" ? state.items : EMPTY_EXPERIENCES;
+  const items = useMemo(() => {
     const key = companyKey.trim().toLowerCase();
-
-    // No orderBy here: documents without createdAt must not disappear, and the
-    // companyKey is derived client-side for older entries.
-    getDocs(collection(db, "experiences"))
-      .then((snapshot) => {
-        if (!active) return;
-        const items = snapshot.docs
-          .map((doc) => toExperience(doc.id, doc.data()))
-          .filter((item) => item.companyKey === key)
-          .sort((a, b) => (b.createdAtMs ?? 0) - (a.createdAtMs ?? 0));
-        setState({ status: "ready", items });
-      })
-      .catch(() => {
-        if (!active) return;
-        setState({
-          status: "error",
-          message:
-            "We could not load experiences right now. Please refresh the page and try again.",
-        });
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [companyKey]);
-
-  const items = state.status === "ready" ? state.items : EMPTY_EXPERIENCES;
+    return experiences.filter((item) => item.companyKey === key);
+  }, [companyKey, experiences]);
 
   // Show the spelling most entries used ("TCS" over "tcs").
   const companyName = useMemo(() => {
@@ -312,7 +238,7 @@ export default function CompanyProfile({ companyKey }: { companyKey: string }) {
             {state.message}
           </p>
           <Link
-            href="/"
+            href="/archive#experiences"
             className="mt-6 inline-flex rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-700"
           >
             Back to experiences
@@ -325,7 +251,7 @@ export default function CompanyProfile({ companyKey }: { companyKey: string }) {
   return (
     <div className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">
       <Link
-        href="/"
+        href="/archive#experiences"
         className="mt-6 inline-block text-sm font-medium text-slate-500 transition-colors hover:text-slate-900"
       >
         ← Back to all experiences
@@ -386,7 +312,7 @@ export default function CompanyProfile({ companyKey }: { companyKey: string }) {
               Share your experience
             </Link>
             <Link
-              href="/"
+              href="/archive#experiences"
               className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
             >
               Browse other companies
