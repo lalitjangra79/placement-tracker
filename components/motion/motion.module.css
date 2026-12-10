@@ -1,0 +1,297 @@
+.grain {
+  display: none;
+  position: fixed;
+  inset: -4px;
+  pointer-events: none;
+  z-index: 41;
+  background: url("/assets/grain.png") repeat;
+  mix-blend-mode: multiply;
+  opacity: .065;
+}
+
+:global(html[data-site-motion]) .grain {
+  display: block;
+  animation: grain-in .7s both, grain-shift 12s steps(1, end) infinite;
+}
+
+:global(html[data-motion-hidden]) .grain {
+  animation-play-state: paused;
+}
+
+.veil {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--paper) 0 calc(100% - 7px), var(--motion-signal) 0);
+  clip-path: inset(0 0 100% 0);
+}
+
+.progress {
+  position: fixed;
+  z-index: 48;
+  inset: 0 0 auto;
+  block-size: 2px;
+  background: var(--motion-signal);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.cursor {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  visibility: hidden;
+  color: var(--ink);
+}
+
+.cursor[data-cursor-visible] { visibility: visible; }
+
+.cursor i {
+  position: absolute;
+  inline-size: 21px;
+  block-size: 21px;
+  transform: translate(-50%, -50%);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #f8efe4a0;
+  transition: scale .2s var(--ease);
+}
+
+.cursor i::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cursor[data-cursor-action] i { scale: 1.45; }
+
+.cursor span:not(:empty) {
+  position: absolute;
+  top: 13px;
+  left: 15px;
+  padding: 1px 5px;
+  background: var(--motion-signal);
+  color: var(--ink);
+  font: 600 10px/1.6 var(--font-geist-mono), monospace;
+}
+
+.surface {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s var(--ease);
+}
+
+.canvas[data-shader-active] { opacity: 1; }
+
+.routeArt {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 2.35;
+  background: var(--line);
+}
+
+.routeArt img { object-fit: cover; }
+
+.scope :global(.nav-links) { position: relative; }
+
+.scope :global([data-motion-indicator]) {
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 1px;
+  height: 2px;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: var(--motion-signal);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scope :global(.nav-motion-arrow) {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.scope :global(.nav-motion-arrow svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform .25s var(--ease);
+}
+
+.scope :global(.nav-motion-arrow svg + svg) { position: absolute; inset: 0; transform: translate(-110%, 110%); }
+.scope :global(.action:hover .nav-motion-arrow svg:first-child) { transform: translate(110%, -110%); }
+.scope :global(.action:hover .nav-motion-arrow svg + svg) { transform: none; }
+
+.scope :global(.footer-motion) {
+  width: 100%;
+  overflow: clip;
+  border-top: 1px solid var(--line);
+}
+
+.scope :global(.footer-motion span) {
+  display: block;
+  width: max-content;
+  margin-inline: auto;
+  font-size: min(17.4vw, 268px);
+  line-height: .76;
+  letter-spacing: -.105em;
+  font-weight: 780;
+  color: color-mix(in srgb, var(--ink) 12%, var(--paper));
+  white-space: nowrap;
+  padding-inline-end: .075em;
+}
+
+.scope :global([data-motion-row]:focus-within),
+.scope :global([data-motion-section]:focus-within) {
+  clip-path: none !important;
+}
+
+.scope :global([data-motion-draw] svg),
+.scope :global(.proof-status-icon) {
+  flex: none;
+  inline-size: .95rem;
+  block-size: .95rem;
+}
+
+:global(html[data-site-motion]) .scope :global(main[id="main"]) { outline-offset: -4px; }
+
+.scope :global([data-evidence-count]) {
+  display: flex;
+  gap: .5rem;
+  align-items: baseline;
+  margin-block: 0 12px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.scope :global([data-evidence-count] strong) {
+  font-family: var(--font-geist-mono), monospace;
+  font-feature-settings: "tnum";
+  color: var(--ink);
+}
+
+.scope :global(.workflow-rail) {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  height: 100%;
+  width: 1px;
+  color: var(--motion-signal);
+}
+
+.scope :global(.motion-sequence-list) { position: relative; }
+.scope :global(.motion-sequence-list > ol > li) { padding-inline-start: 1rem; }
+.scope :global(.motion-sequence-count) { font: 500 .78rem/1.5 var(--font-geist-mono), monospace; }
+
+.scope :global([data-motion-step] h3),
+.scope :global([data-motion-step] .motion-sequence-count) { transition: color .2s; }
+
+.scope :global([data-sequence-active]:not([data-sequence-active="0"]) [data-motion-step]:not([data-step-active]) h3) {
+  color: color-mix(in srgb, var(--ink) 52%, var(--paper));
+}
+.scope :global([data-motion-step][data-step-active] .motion-sequence-count) {
+  background: var(--motion-signal);
+  color: var(--ink);
+}
+
+.scope :global(.proof-example) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  background-image: linear-gradient(var(--motion-signal), var(--motion-signal));
+  background-position: 15px calc(100% - 8px);
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+}
+
+.scope :global(.proof-gap-indicator) {
+  position: absolute;
+  pointer-events: none;
+  inset: 1px 0;
+  background: linear-gradient(90deg, var(--motion-signal), transparent 75%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+}
+
+.scope :global(.match-progress) {
+  position: relative;
+  min-width: 180px;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.scope :global(.match-progress::before) {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background: color-mix(in srgb, var(--ink) 78%, var(--motion-signal));
+  transform-origin: left;
+  animation: loading-bar 1.4s var(--ease) infinite alternate;
+}
+
+.scope :global(.match-form input:focus-visible),
+.scope :global(.match-form textarea:focus-visible) {
+  outline-color: var(--ink);
+  animation: input-focus .2s var(--ease);
+}
+
+.scope :global(.archive-motion-card) { transition: transform .24s var(--ease), opacity .2s; }
+.scope :global(.archive-motion-card:hover) { transform: translateY(-4px); }
+.scope :global([data-archive-results]:has(.archive-motion-card:hover) .archive-motion-card:not(:hover):not(:focus-within)) { opacity: .82; }
+
+.scope :global(.share-motion-art) {
+  width: min(100%, 48rem);
+  margin: 0 auto 22px;
+}
+
+.scope :global(.archive-motion-art) {
+  width: min(100%, 48rem);
+  margin: 24px 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(html[data-site-motion]) .scope :global(.proof-example) { animation: draw-underline 2.8s var(--ease) 1s infinite; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain, .cursor, .veil, .progress { display: none; }
+  .scope :global(.archive-motion-card:hover) { transform: none; }
+}
+
+@keyframes grain-in { from { opacity: 0; } }
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-2px, 2px); }
+  66% { transform: translate(2px, -2px); }
+}
+@keyframes loading-bar {
+  from { transform: scaleX(.13); }
+  to { transform: scaleX(.86); }
+}
+@keyframes input-focus {
+  from { outline-offset: 1px; }
+  to { outline-offset: 4px; }
+}
+@keyframes draw-underline {
+  20%, 65% { background-size: calc(100% - 30px) 1px; }
+  90% { background-size: 0 1px; }
+}
