@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import ProofReport from "@/components/ProofReport";
+import RouteArt from "@/components/motion/RouteArt";
+import { scrollToEvidence } from "@/components/motion/scroll";
 import { githubUsername, MAX_JOB_LENGTH, type ProofReport as Report } from "@/lib/proof-types";
 
 const example = {
@@ -20,6 +22,7 @@ export default function Matcher() {
   const [captured, setCaptured] = useState(false);
   const reportTarget = useRef<HTMLDivElement>(null);
   const inFlight = useRef<AbortController | null>(null);
+  const examplePlayed = useRef(false);
 
   const runMatch = useCallback(async (values: typeof input) => {
     if (inFlight.current) return;
@@ -55,7 +58,10 @@ export default function Matcher() {
     function readIncomingJob() {
       const hash = window.location.hash;
       if (hash === "#example") {
+        if (examplePlayed.current) return;
+        examplePlayed.current = true;
         setInput(example);
+        void runMatch(example);
         return;
       }
       if (!hash.startsWith("#job=")) return;
@@ -82,8 +88,10 @@ export default function Matcher() {
 
   useEffect(() => {
     if (!report) return;
-    reportTarget.current?.focus({ preventScroll: true });
-    reportTarget.current?.scrollIntoView({ block: "start" });
+    const target = reportTarget.current;
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    scrollToEvidence(target);
   }, [report]);
 
   function updateField(field: keyof typeof input, value: string) {
@@ -99,12 +107,13 @@ export default function Matcher() {
     <>
       <div className="matcher-grid">
         <div className="match-intro">
-          <p className="eyebrow entrance">GitHub evidence matcher</p>
-          <h1 className="display-heading entrance">Match a<br />job post<span>.</span></h1>
-          <p className="section-copy entrance">Find the commits and projects you can point to in your next interview.</p>
-          <Link className="text-link entrance" href="/extension">Capture a job with Chrome <span aria-hidden="true">↗</span></Link>
+          <p className="eyebrow" data-motion-intro>GitHub evidence matcher</p>
+          <h1 className="display-heading" data-motion-title>Match a<br /> job post<span data-motion-accent>.</span></h1>
+          <p className="section-copy" data-motion-intro>Find the commits and projects you can point to in your next interview.</p>
+          <Link className="text-link" href="/extension">Capture a job with Chrome <span aria-hidden="true">↗</span></Link>
+          <RouteArt className="mt-8 max-w-md" route="match" />
         </div>
-        <form className="match-form entrance" onSubmit={submit} aria-busy={state.pending}>
+        <form className="match-form" data-motion-intro onSubmit={submit} aria-busy={state.pending}>
           <div className="form-heading"><h2>Job details</h2><button className="text-link" type="button" disabled={state.pending} onClick={() => { setInput(example); setCaptured(false); }}>Use an example</button></div>
           {captured && <p className="form-message" role="status">Job text captured from Chrome. You can edit it and run the match again.</p>}
           <div className="form-fields">
@@ -123,7 +132,7 @@ export default function Matcher() {
           </label>
           <div className="form-meta" id="match-limit"><span>Public repositories only</span><span>{input.description.length.toLocaleString("en-US")} / {MAX_JOB_LENGTH.toLocaleString("en-US")}</span></div>
           {state.error && <p className="form-error" role="alert">{state.error}</p>}
-          <button type="submit" className="action" disabled={state.pending}>
+          <button type="submit" className={state.pending ? "action match-progress" : "action"} disabled={state.pending}>
             {state.pending ? <><span className="loading-indicator" aria-hidden="true" /> Reading GitHub evidence…</> : <>Find evidence <span aria-hidden="true">↗</span></>}
           </button>
           {state.pending && <span className="sr-only" role="status">Matching requirements. This can take a few seconds.</span>}

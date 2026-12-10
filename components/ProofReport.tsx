@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { makeReportLink } from "@/lib/report-link";
 import { MAX_REQUIREMENTS, statusLabels, type ProofReport as Report } from "@/lib/proof-types";
+import Icon from "@/components/motion/Icon";
+
+const statusIcons = { matched: "check", partial: "partial", gap: "gap" } as const;
 
 export default function ProofReport({ report, shared = false }: { report: Report; shared?: boolean }) {
   const [sharing, setSharing] = useState(false);
@@ -10,6 +13,7 @@ export default function ProofReport({ report, shared = false }: { report: Report
   const [shareLink, setShareLink] = useState("");
   const counts = { matched: 0, partial: 0, gap: 0 };
   for (const row of report.requirements) counts[row.status]++;
+  const coverage = Math.round(100 * counts.matched / Math.max(1, report.requirements.length));
 
   async function copyLink() {
     setSharing(true);
@@ -32,7 +36,7 @@ export default function ProofReport({ report, shared = false }: { report: Report
   }
 
   return (
-    <section className="proof-report" aria-labelledby="report-title">
+    <section className="proof-report" aria-labelledby="report-title" data-motion-reading>
       <div className="report-head">
         <div>
           <p className="eyebrow">Evidence report</p>
@@ -58,15 +62,16 @@ export default function ProofReport({ report, shared = false }: { report: Report
           <div key={key}><dt>{label}</dt><dd>{counts[key as keyof typeof counts]}</dd></div>
         ))}
       </dl>
+      <p data-evidence-count>Evidence coverage <strong data-motion-counter={coverage} aria-hidden="true">{coverage}%</strong><span className="sr-only">{coverage}% fully matched</span></p>
       <ul className="proof-rows">
         {report.requirements.map(({ requirement, priority, status, evidence, missing }, index) => (
-          <li className="proof-row" key={`${index}-${requirement}`} style={{ animationDelay: `${Math.min(index, 8) * 36}ms` }}>
+          <li className="proof-row" key={`${index}-${requirement}`} data-motion-row>
             <div>
               <p className="eyebrow">{priority}</p>
               <h3>{requirement}</h3>
             </div>
             <div className="proof-sources">
-              <span className={`status-tag ${status}`}>{statusLabels[status]}</span>
+              <span className={`status-tag ${status}`} data-motion-draw><Icon name={statusIcons[status]} className="proof-status-icon" />{statusLabels[status]}</span>
               {evidence.length > 0 && (
                 <ul>
                   {evidence.map((item) => (
