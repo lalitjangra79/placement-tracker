@@ -9,7 +9,7 @@ export default function ReportPage() {
   return (
     <>
       <Navbar />
-      <main id="main" className="site-wrap shared-page">
+      <main id="main" tabIndex={-1} className="site-wrap shared-page">
         <h1 className="sr-only">Shared evidence report</h1>
         <SharedReport />
       </main>

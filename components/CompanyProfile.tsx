@@ -263,7 +263,7 @@ export default function CompanyProfile({ companyKey }: { companyKey: string }) {
             {initialsFor(heading)}
           </span>
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl" data-company-heading>
               {heading}
             </h1>
             <p className="mt-1 text-sm text-slate-500">

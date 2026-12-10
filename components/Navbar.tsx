@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import icon from "@/app/icon.png";
+import Icon from "@/components/motion/Icon";
 
 const links = [
   { label: "Matcher", href: "/match" },
@@ -54,8 +55,9 @@ export default function Navbar() {
         </button>
       )
   ) : (
-    <Link className="action action-small" href={pathname === "/match" ? "/extension" : "/match"}>
-      {pathname === "/match" ? "Get the extension" : "Start matching"} <span aria-hidden="true">↗</span>
+    <Link className="action action-small" data-motion-magnetic href={pathname === "/match" ? "/extension" : "/match"}>
+      {pathname === "/match" ? "Get the extension" : "Start matching"}
+      <span className="nav-motion-arrow" aria-hidden="true"><Icon name="arrow" /><Icon name="arrow" /></span>
     </Link>
   );
 
@@ -67,7 +69,10 @@ export default function Navbar() {
           <Image src={icon} width={28} height={28} alt="" className="brand-icon" />
           <span className="site-wordmark">proof of work<span>.</span></span>
         </Link>
-        <nav className="nav-links" aria-label="Main navigation">{links.map(renderLink)}</nav>
+        <nav className="nav-links" aria-label="Main navigation">
+          {links.map(renderLink)}
+          <span data-motion-indicator aria-hidden="true" />
+        </nav>
         <div className="nav-action">{action}</div>
         <button
           type="button" className="menu-toggle" ref={menuButton} aria-expanded={open} aria-controls="mobile-navigation"

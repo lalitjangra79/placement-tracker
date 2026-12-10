@@ -8,7 +8,7 @@ function CompanyShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Suspense fallback={null}><Navbar /></Suspense>
-      <main className="archive-surface flex-1" id="main">{children}</main>
+      <main className="archive-surface flex-1" id="main" tabIndex={-1}>{children}</main>
       <SiteFooter />
     </>
   );
