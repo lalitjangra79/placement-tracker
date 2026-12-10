@@ -1,25 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Icon from "@/components/motion/Icon";
+import { motion } from "@/lib/motion-tokens";
 import styles from "./extension.module.css";
 
 export default function CopyAddress({ address }: { address: string }) {
   const [status, setStatus] = useState<"ready" | "copied" | "unavailable">("ready");
+  const timeout = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timeout.current), []);
 
   async function copyAddress() {
     try {
       await navigator.clipboard.writeText(address);
       setStatus("copied");
+      window.clearTimeout(timeout.current);
+      timeout.current = window.setTimeout(() => setStatus("ready"), motion.time.copyHold);
     } catch {
+      window.clearTimeout(timeout.current);
       setStatus("unavailable");
     }
   }
 
   return (
     <div className={styles.copyControl}>
-      <button className={styles.copyButton} type="button" onClick={copyAddress}>
-        <span className={styles.copyIcon} aria-hidden="true" />
-        {status === "copied" ? "Copied" : "Copy address"}
+      <button className={styles.copyButton} type="button" data-cursor="Copy" onClick={copyAddress}>
+        {status === "copied" ? <Icon name="check" className={styles.copyCheck} /> : <span className={styles.copyIcon} aria-hidden="true" />}
+        <span className={styles.copyLabel} key={status}>{status === "copied" ? "Copied" : "Copy address"}</span>
       </button>
       <span className={status === "unavailable" ? styles.copyFeedback : "sr-only"} role="status">
         {status === "copied" && "Chrome extensions address copied."}

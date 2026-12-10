@@ -142,23 +142,8 @@
   letter-spacing: -.076em;
 }
 
-.line {
-  display: block;
-  overflow: clip;
-  padding-block: .06em .16em;
-  margin-block: -.06em -.16em;
-}
-
-.line > span {
-  display: block;
-  animation: headline-in var(--motion-enter) var(--motion-ease) backwards;
-}
-
-.line + .line > span {
-  animation-delay: var(--motion-stagger);
-}
-
 .period {
+  display: inline-block;
   background: linear-gradient(transparent 31%, var(--signal) 31% 83%, transparent 83%);
   padding-inline-end: .055em;
   margin-inline-start: .025em;
@@ -171,7 +156,6 @@
   font-size: clamp(1rem, 1.8vw, 1.4rem);
   line-height: 1.45;
   letter-spacing: -.025em;
-  animation: fade-up 480ms var(--motion-ease) 150ms backwards;
 }
 
 .actions {
@@ -180,7 +164,6 @@
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 10px;
-  animation: fade-up 480ms var(--motion-ease) 190ms backwards;
 }
 
 .button {
@@ -362,6 +345,7 @@
 }
 
 .stepDetail {
+  position: relative;
   grid-column: 7 / -1;
   padding-inline-end: 10px;
   max-inline-size: 53ch;
@@ -432,13 +416,38 @@
   --focus: var(--signal);
   background: var(--ink);
   color: var(--paper);
+  overflow: clip;
 }
 
 .closingInner {
+  position: relative;
+  isolation: isolate;
   align-items: end;
   row-gap: 28px;
   padding-block: clamp(60px, 9vw, 140px);
 }
+
+.closingRing {
+  position: absolute;
+  z-index: -1;
+  width: min(50vw, 430px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--signal) 29%, transparent);
+  top: -28%;
+  right: 4%;
+  pointer-events: none;
+}
+
+.installArt { width: min(100%, 34rem); margin-block-start: 25px; margin-inline-start: auto; }
+.stepIcon { margin-block-start: 9px; color: var(--muted); width: 22px; height: 22px; }
+.step:global([data-step-active]) .stepIcon { color: var(--ink); background: var(--signal); }
+.step:global([data-step-active]) .stepIcon use,
+.copyCheck use { stroke-dasharray: 1; animation: draw-step .45s var(--motion-ease) both; }
+.copyCheck { width: 13px; height: 13px; }
+.copyLabel { animation: copy-label .2s var(--motion-ease) both; }
+@keyframes draw-step { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes copy-label { from { opacity: .3; transform: translateY(4px); } }
 
 .closingInner h2 {
   grid-column: 1 / 9;
@@ -479,41 +488,6 @@
   grid-column: 11 / -1;
   justify-self: end;
   text-decoration-color: #73776a;
-}
-
-@keyframes headline-in {
-  from { opacity: 0; transform: translateY(108%); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes frame-scale {
-  from { transform: scale(.96); }
-  to { transform: scale(1); }
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .browser {
-      animation: frame-scale linear both;
-      animation-timeline: --extension-evidence;
-      animation-range: cover 0% cover 58%;
-    }
-
-    .reveal {
-      animation: fade-up var(--motion-ease) both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 58%;
-    }
-
-    .reveal:focus-within {
-      animation: none;
-    }
-  }
 }
 
 @media (max-width: 900px) {
@@ -584,10 +558,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .line > span, .description, .actions {
-    animation: none;
-  }
-
   .page :is(.button, .button span, .jump, .step, .number, .copyButton) {
     transition: none;
   }
